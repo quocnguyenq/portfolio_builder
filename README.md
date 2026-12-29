@@ -1,4 +1,6 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Quang Tan An — Graphic Designer
+
+Portfolio site using the campaign work from the 2027 Behance portfolio PDF. Layout and motion follow an editorial studio portfolio: large italic type, sticky project bands, and a contact close.
 
 ## Getting Started
 
