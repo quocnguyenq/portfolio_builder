@@ -1,69 +1,108 @@
-import Image from "next/image";
+import Link from "next/link";
+import { StartButton } from "@/components/landing/StartButton";
+import { PortfolioView } from "@/components/portfolio/PortfolioView";
+import { SAMPLE_PORTFOLIO } from "@/lib/sample";
+import { THEMES } from "@/lib/themes";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main>
+      <header className="site-header">
+        <Link className="brand" href="/" rel="home">
+          Bày
+        </Link>
+        <nav className="nav-links">
+          <a href="#giao-dien">Giao diện</a>
+          <a href="#studio">Studio</a>
+          <Link href="/p/mau">Xem mẫu</Link>
+        </nav>
+      </header>
+
+      <section className="hero">
+        <div>
+          <h1 className="display">Bày việc của bạn thành một trang gửi đi được.</h1>
+          <p>
+            Nhập hồ sơ, dự án và ảnh. Chọn một giao diện có sẵn, hoặc tải mẫu để dựng trang theo bố cục đó.
           </p>
+          <StartButton />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="hero-preview">
+          <PortfolioView portfolio={SAMPLE_PORTFOLIO} />
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="section" id="cach-lam">
+        <h2 className="display">Ba việc, theo đúng thứ tự người xem cần.</h2>
+        <div className="steps">
+          <p className="lead">
+            Người xem portfolio thường hỏi: bạn làm gì, đã làm những việc nào, và liên hệ ra sao. Studio đi theo đúng thứ tự đó.
+          </p>
+          <div className="work-list">
+            <article>
+              <strong>Hồ sơ</strong>
+              <p>Tên, vai trò, nơi ở, đoạn giới thiệu ngắn, email.</p>
+            </article>
+            <article>
+              <strong>Dự án</strong>
+              <p>Từng việc: ảnh bìa, vai trò, năm, tóm tắt, và quá trình làm.</p>
+            </article>
+            <article>
+              <strong>Xuất bản</strong>
+              <p>Bấm Tạo Portfolio. Bật chia sẻ thì có đường dẫn riêng để gửi.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="giao-dien">
+        <h2 className="display">Mười giao diện đang được dùng cho portfolio.</h2>
+        <p className="lead">Mỗi giao diện đổi bố cục, chữ và mật độ. Không phải cùng một khung rồi đổi màu.</p>
+        <div className="theme-strip">
+          {THEMES.map((theme) => (
+            <div className="theme-chip" key={theme.id}>
+              <div
+                className="theme-swatch"
+                style={{ background: theme.paper, borderBottom: `8px solid ${theme.accent}` }}
+              />
+              <span>{theme.name}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="section" id="mau">
+        <h2 className="display">Có sẵn một trang thì tải lên.</h2>
+        <p className="lead">
+          Studio đọc ảnh mẫu: màu nền, màu chữ, kiểu chữ, lưới hay ảnh tràn. Rồi áp vào nội dung bạn đã nhập.
+        </p>
+      </section>
+
+      <section className="section" id="studio">
+        <h2 className="display">Studio giữ bản nháp bên trái, trang thật bên phải.</h2>
+        <p className="lead">
+          Sửa tên dự án thì xem ngay trên trang. Ảnh tải lên nằm trong từng dự án. Quá trình làm việc nằm dưới phần tóm tắt, vì nhiều người xem portfolio hỏi đúng chỗ đó.
+        </p>
+      </section>
+
+      <section className="section" id="chia-se">
+        <h2 className="display">Mỗi người một đường dẫn. Mặc định vẫn riêng tư.</h2>
+        <p className="lead">
+          Link chỉnh sửa chỉ dành cho bạn. Khi chọn chia sẻ cho mọi người, trang công khai nằm ở `/p/ten-cua-ban`. Tắt chia sẻ thì người ngoài không mở được.
+        </p>
+      </section>
+
+      <section className="section">
+        <h2 className="display">Trang mẫu đang mở sẵn.</h2>
+        <p className="lead">Đây là nội dung mẫu, không phải hồ sơ thật.</p>
+        <p>
+          <Link href="/p/mau">Mở portfolio mẫu</Link>
+        </p>
+      </section>
+
+      <section className="section">
+        <h2 className="display">Khi đã có việc để kể, bắt đầu từ studio.</h2>
+        <StartButton label="Tạo bản thảo" />
+      </section>
+    </main>
   );
 }
