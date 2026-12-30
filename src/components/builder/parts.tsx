@@ -57,6 +57,13 @@ export function LinesField({
   );
 }
 
+const pending = new Map<string, { preview?: string; sha?: string }>();
+
+export const pendingUploads = () =>
+  [...pending.entries()].flatMap(([src, file]) => (file.sha ? [{ src, sha: file.sha }] : []));
+
+export const previewOf = (src: string) => pending.get(src)?.preview ?? src;
+
 async function upload(file: File): Promise<string> {
   const body = new FormData();
   body.append("file", file);
@@ -65,6 +72,7 @@ async function upload(file: File): Promise<string> {
   if (!response?.ok || !result?.src) {
     throw new Error(result?.error ?? "Tải ảnh lên không thành công. Kiểm tra server rồi thử lại.");
   }
+  pending.set(result.src, { preview: result.preview, sha: result.sha });
   return result.src;
 }
 
@@ -156,7 +164,7 @@ export function ImageField({
         {value ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={value} alt="" />
+            <img src={previewOf(value)} alt="" />
             <button type="button" className="bd-link" onClick={() => onChange("")}>
               Bỏ ảnh
             </button>

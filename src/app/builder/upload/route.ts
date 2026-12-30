@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { builderEnabled, isLoggedIn } from "@/lib/builder-auth";
+import { createBlob, githubReady } from "@/lib/github";
 import { slugify } from "@/lib/site-store";
 
 const FOLDER = path.join(process.cwd(), "public", "uploads");
@@ -42,7 +43,19 @@ export async function POST(request: Request) {
   const hash = createHash("sha256").update(output).digest("hex").slice(0, 10);
   const base = slugify(path.parse(file.name).name).slice(0, 48) || "image";
   const name = `${base}-${hash}.webp`;
-  await mkdir(FOLDER, { recursive: true });
-  await writeFile(path.join(FOLDER, name), output);
-  return Response.json({ src: `/uploads/${name}` });
+  const src = `/uploads/${name}`;
+  try {
+    await mkdir(FOLDER, { recursive: true });
+    await writeFile(path.join(FOLDER, name), output);
+    return Response.json({ src });
+  } catch {
+    if (!githubReady()) return fail("Server này không giữ được ảnh. Cần GITHUB_TOKEN để Publish.", 500);
+    const sha = await createBlob(output).catch(() => "");
+    if (!sha) return fail("Không gửi được ảnh lên GitHub.", 502);
+    return Response.json({
+      src,
+      sha,
+      preview: `data:image/webp;base64,${output.toString("base64")}`,
+    });
+  }
 }

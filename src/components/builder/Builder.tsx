@@ -10,6 +10,8 @@ import {
   LinesField,
   List,
   newId,
+  pendingUploads,
+  previewOf,
   type Patch,
 } from "@/components/builder/parts";
 import { Preview } from "@/components/builder/Preview";
@@ -68,9 +70,19 @@ const ZONES = [
   "America/Los_Angeles",
 ];
 
-export function Builder({ initial, fonts }: { initial: Site; fonts: FontChoice[] }) {
+export function Builder({
+  initial,
+  fonts,
+  canPublish,
+}: {
+  initial: Site;
+  fonts: FontChoice[];
+  canPublish: boolean;
+}) {
   const [all, setAll] = useState(initial);
   const [saved, setSaved] = useState(initial);
+  const [publishedAt, setPublishedAt] = useState(initial.updatedAt);
+  const [publishing, setPublishing] = useState(false);
   const [picked, setPicked] = useState(initial.defaultLanguage);
   // Raised when a section is replaced, so editors that own their text reload it.
   const [copied, setCopied] = useState(0);
@@ -159,6 +171,30 @@ export function Builder({ initial, fonts }: { initial: Site; fonts: FontChoice[]
       latest === sent ? stored : { ...latest, updatedAt: stored.updatedAt },
     );
     setSaved(stored);
+  };
+
+  const publish = async () => {
+    if (publishing) return;
+    setPublishing(true);
+    setError("");
+    const response = await fetch("/builder/publish", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        site: all,
+        baseUpdatedAt: publishedAt,
+        uploads: pendingUploads(),
+      }),
+    }).catch(() => null);
+    const result = await response?.json().catch(() => null);
+    setPublishing(false);
+    if (!response?.ok || !result?.site) {
+      setError(result?.error ?? "Không Publish được. Kiểm tra GITHUB_TOKEN rồi thử lại.");
+      return;
+    }
+    setAll(result.site);
+    setSaved(result.site);
+    setPublishedAt(result.site.updatedAt);
   };
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
@@ -393,7 +429,7 @@ export function Builder({ initial, fonts }: { initial: Site; fonts: FontChoice[]
             <>
               {project.cover ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={project.cover} alt="" />
+                <img src={previewOf(project.cover)} alt="" />
               ) : null}
               <span>
                 {String(index + 1).padStart(2, "0")}. {project.title || "Dự án mới"}
@@ -700,7 +736,14 @@ export function Builder({ initial, fonts }: { initial: Site; fonts: FontChoice[]
       <header className="bd-top">
         <strong>Builder</strong>
         <p className="bd-status" role="status" data-error={Boolean(error)}>
-          {error || (saving ? "Đang lưu…" : dirty ? "Có thay đổi chưa lưu" : "Đã lưu")}
+          {error ||
+            (publishing
+              ? "Đang gửi lên GitHub…"
+              : saving
+                ? "Đang lưu…"
+                : dirty
+                  ? "Có thay đổi chưa lưu"
+                  : "Đã lưu")}
         </p>
         <a className="bd-button" href={previewRoot || "/"} target="_blank">
           Mở website
@@ -709,11 +752,21 @@ export function Builder({ initial, fonts }: { initial: Site; fonts: FontChoice[]
           type="button"
           className="bd-primary"
           title="Ctrl + S"
-          disabled={saving || !dirty}
+          disabled={saving || publishing || !dirty}
           onClick={save}
         >
           Lưu
         </button>
+        {canPublish ? (
+          <button
+            type="button"
+            className="bd-primary"
+            disabled={publishing || saving}
+            onClick={publish}
+          >
+            Publish
+          </button>
+        ) : null}
       </header>
       <nav className="bd-tabs" aria-label="Các phần của website">
         {TABS.map((item) => (

@@ -4,6 +4,7 @@ import { Builder } from "@/components/builder/Builder";
 import { Login } from "@/components/builder/Login";
 import { builderEnabled, hasPassword, isLoggedIn } from "@/lib/builder-auth";
 import { fonts } from "@/lib/fonts";
+import { githubReady, readGithubSite } from "@/lib/github";
 import { readSite } from "@/lib/site-store";
 
 export default function BuilderPage() {
@@ -16,7 +17,13 @@ export default function BuilderPage() {
 }
 
 async function Gate() {
-  if (await isLoggedIn()) return <Builder initial={readSite()} fonts={fonts} />;
+  if (await isLoggedIn()) {
+    const initial =
+      process.env.NODE_ENV !== "development" && githubReady()
+        ? await readGithubSite().catch(() => readSite())
+        : readSite();
+    return <Builder initial={initial} fonts={fonts} canPublish={githubReady()} />;
+  }
   if (hasPassword()) return <Login />;
   return (
     <p className="bd-gate">

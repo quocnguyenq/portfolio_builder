@@ -31,14 +31,18 @@ export async function saveSite(input: Site): Promise<SaveResult> {
     const untitled = content.work.projects.findIndex((project) => !project.title);
     if (untitled >= 0) return { error: `${where} dự án số ${untitled + 1} chưa có tên.` };
   }
-  if (site.updatedAt !== readSite().updatedAt) {
+  if (process.env.NODE_ENV === "development" && site.updatedAt !== readSite().updatedAt) {
     return {
       error: "Nội dung vừa được lưu từ một tab hoặc máy khác. Tải lại trang để lấy bản mới nhất.",
     };
   }
 
   site.updatedAt = new Date().toISOString();
-  await writeSite(site);
-  revalidatePath("/", "layout");
+  try {
+    await writeSite(site);
+    revalidatePath("/", "layout");
+  } catch {
+    // Vercel cannot keep these files; Publish sends them to GitHub instead.
+  }
   return { site };
 }

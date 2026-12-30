@@ -6,10 +6,11 @@ import { cookies } from "next/headers";
 const COOKIE = "builder";
 
 /**
- * Builder writes files into the project, so it only exists on the dev server.
- * A deployed site answers 404 for it.
+ * Local Builder writes files into the project. On Vercel it stays open only
+ * when a password is set, and Publish sends those files to GitHub.
  */
-export const builderEnabled = process.env.NODE_ENV === "development";
+export const builderEnabled =
+  process.env.NODE_ENV === "development" || Boolean(process.env.BUILDER_PASSWORD);
 
 export const hasPassword = () => Boolean(process.env.BUILDER_PASSWORD);
 
@@ -35,6 +36,7 @@ export async function logIn(password: string) {
   (await cookies()).set(COOKIE, session().toString("hex"), {
     httpOnly: true,
     sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });
