@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-30T06:50:40.964Z",
+  "updatedAt": "2026-12-30T06:52:08.013Z",
   "defaultLanguage": "en",
   "theme": "dark",
-  "font": "inter",
+  "font": "manrope",
   "timeZone": "Asia/Ho_Chi_Minh",
   "languages": {
     "en": {
@@ -379,7 +379,7 @@
     },
     "vi": {
       "name": "Quang Tan An",
-      "wordmark": "AN",
+      "wordmark": "PORTFOLIO",
       "role": "Graphic Designer",
       "city": "TP. Hồ Chí Minh",
       "hero": {
