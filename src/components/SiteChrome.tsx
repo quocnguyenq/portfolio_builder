@@ -25,13 +25,69 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     const portrait = portraitRef.current;
     if (!nav) return;
 
+    let motionSheet = document.getElementById("scroll-motion") as HTMLStyleElement | null;
+    if (!motionSheet) {
+      motionSheet = document.createElement("style");
+      motionSheet.id = "scroll-motion";
+      document.head.appendChild(motionSheet);
+    }
+
+    const paintScrollMotion = () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        motionSheet!.textContent = "";
+        return;
+      }
+      const rules: string[] = [];
+
+      document.querySelectorAll<HTMLElement>("[data-words]").forEach((block) => {
+        const rect = block.getBoundingClientRect();
+        const progress = Math.min(
+          1,
+          Math.max(0, (window.innerHeight * 0.82 - rect.top) / (rect.height + window.innerHeight * 0.28)),
+        );
+        block.querySelectorAll<HTMLElement>(".word").forEach((word, index, words) => {
+          const lit = progress * words.length - index;
+          const opacity = 0.16 + 0.84 * Math.min(1, Math.max(0, lit));
+          const id = word.dataset.w;
+          if (id) rules.push(`.word[data-w="${CSS.escape(id)}"]{opacity:${opacity}}`);
+        });
+      });
+
+      document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((node) => {
+        const rect = node.getBoundingClientRect();
+        const mid = rect.top + rect.height / 2 - window.innerHeight / 2;
+        const travel = Math.min(
+          1,
+          Math.max(0, (window.innerHeight - rect.top) / (window.innerHeight + rect.height)),
+        );
+        const id = node.dataset.parallax;
+        if (!id) return;
+        const shift = `translateY(${mid * -0.07}px) scale(${1.08 - travel * 0.06})`;
+        const safe = CSS.escape(id);
+        const selector = node.classList.contains("case-hero")
+          ? `[data-parallax="${safe}"] img`
+          : `[data-parallax="${safe}"]`;
+        rules.push(`${selector}{transform:${shift}}`);
+      });
+
+      const heroProgress = Math.min(1, Math.max(0, window.scrollY / window.innerHeight));
+      rules.push(
+        `.hero-block{opacity:${1 - heroProgress * 0.92};transform:translateY(${heroProgress * -84}px) scale(${1 - heroProgress * 0.05})}`,
+      );
+      rules.push(`.scroll-hint{opacity:${Math.max(0, 1 - heroProgress * 1.6)}}`);
+
+      motionSheet!.textContent = rules.join("");
+    };
+
     const lenis = !calm ? new Lenis() : null;
     let raf = 0;
     const loop = (time: number) => {
       lenis?.raf(time);
+      if (!calm) paintScrollMotion();
       raf = requestAnimationFrame(loop);
     };
     if (lenis) raf = requestAnimationFrame(loop);
+    else if (!calm) paintScrollMotion();
 
     const closeMenu = () => setOpen(false);
 
@@ -61,8 +117,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         last = y;
       }
       if (!calm && glow && y < window.innerHeight * 1.2) {
-        glow.style.transform = `translateY(${-0.8 * y}px)`;
+        document.documentElement.style.setProperty("--hero-shift", `${-0.8 * y}px`);
       }
+      if (!calm) paintScrollMotion();
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
@@ -78,7 +135,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       },
       { rootMargin: "60px 0px -5% 0px" },
     );
-    document.querySelectorAll(".reveal").forEach((el) => seen.observe(el));
+    document.querySelectorAll(".reveal, [data-reveal]").forEach((el) => seen.observe(el));
 
     let cursorX = 0;
     let cursorY = 0;
@@ -154,16 +211,17 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(cursorFrame);
       cancelAnimationFrame(portraitFrame);
+      if (motionSheet) motionSheet.textContent = "";
       lenis?.destroy();
     };
   }, [pathname]);
 
-  const home = pathname === "/";
+  const home = pathname === "/v1";
 
   return (
     <>
       <header ref={navRef} className={`nav${open ? " open" : ""}`}>
-        <Link className="logo serif it" href={home ? "#top" : "/"} aria-label="An, back to top">
+        <Link className="logo serif it" href={home ? "#top" : "/v1"} aria-label="An, back to top">
           an
         </Link>
         <button
@@ -179,15 +237,15 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <span />
         </button>
         <nav id="menu">
-          <a href={home ? "#works" : "/#works"}>
+          <a href={home ? "#works" : "/v1#works"}>
             <span className="wide">(MY WORK)</span>
             <span className="narrow">(SEE WORK)</span>
           </a>
-          <a href={home ? "#about-me" : "/#about-me"}>
+          <a href={home ? "#about-me" : "/v1#about-me"}>
             <span className="wide">(ABOUT ME)</span>
             <span className="narrow">(ABOUT)</span>
           </a>
-          <a href={home ? "#footer-contact" : "/#footer-contact"}>
+          <a href={home ? "#footer-contact" : "/v1#footer-contact"}>
             <span className="wide">(LET&apos;S TALK)</span>
             <span className="narrow">(CONTACT)</span>
           </a>

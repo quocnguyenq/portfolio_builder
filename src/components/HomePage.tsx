@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
 import { Icon } from "@/components/Icons";
+import { Words } from "@/components/Words";
 import { experience, notes, profile, projects } from "@/lib/content";
 
 export function HomePage() {
@@ -50,16 +51,16 @@ export function HomePage() {
 
         <section className="works" id="works">
           <div className="works-title">
-            <div className="works-heading">
+            <div className="works-heading" data-reveal="">
               <Icon name="star4" className="icon spin" />
               <h2 className="serif">
-                <span>
-                  <span className="it" style={{ letterSpacing: "-0.04em" }}>
+                <span className="mask">
+                  <span className="rise-line it" style={{ letterSpacing: "-0.04em" }}>
                     selected
                   </span>
                 </span>
-                <span>
-                  <span className="it" style={{ letterSpacing: "-0.04em" }}>
+                <span className="mask">
+                  <span className="rise-line it" style={{ letterSpacing: "-0.04em" }}>
                     projects
                   </span>
                 </span>
@@ -70,12 +71,14 @@ export function HomePage() {
           </div>
           <div className="projects">
             {projects.map((project) => (
-              <article className="project" key={project.slug}>
+              <article className="project" data-reveal="" key={project.slug}>
                 {/* Campaign covers cropped from the supplied portfolio PDF. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="cover" src={project.cover} alt="" />
+                <div className="cover-wrap" data-parallax={project.slug}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="cover" src={project.cover} alt="" />
+                </div>
                 <div className="strip" />
-                <Link className="project-title" href={`/work/${project.slug}`}>
+                <Link className="project-title" href={`/v1/work/${project.slug}`}>
                   <span className="serif num">({project.number})</span>
                   <span className="project-text">
                     <h3 className="serif">
@@ -87,7 +90,7 @@ export function HomePage() {
                     <span className="small">({project.category})</span>
                   </span>
                 </Link>
-                <Link className="case serif" href={`/work/${project.slug}`}>
+                <Link className="case serif" href={`/v1/work/${project.slug}`}>
                   View Case Study
                   <span className="case-arrow">
                     <Icon name="arrow" />
@@ -114,35 +117,41 @@ export function HomePage() {
             <div>
               <p>(WHO AM I)</p>
               <h2 className="serif">
-                <span className="reveal">
-                  <span style={{ letterSpacing: "-0.07em" }}>C</span>
-                  <span style={{ letterSpacing: "-0.09em" }}>r</span>
-                  <span style={{ letterSpacing: "-0.12em" }}>e</span>
-                  <span style={{ letterSpacing: "-0.06em" }}>a</span>
-                  <span style={{ letterSpacing: "-0.05em" }}>t</span>
-                  <span style={{ letterSpacing: "-0.11em" }}>i</span>
-                  <span style={{ letterSpacing: "-0.12em" }}>v</span>
-                  <span style={{ letterSpacing: "-0.09em" }}>i</span>
-                  <span style={{ letterSpacing: "-0.06em" }}>ty</span>
+                <span className="mask" data-reveal="">
+                  <span className="rise-line">
+                    <span style={{ letterSpacing: "-0.07em" }}>C</span>
+                    <span style={{ letterSpacing: "-0.09em" }}>r</span>
+                    <span style={{ letterSpacing: "-0.12em" }}>e</span>
+                    <span style={{ letterSpacing: "-0.06em" }}>a</span>
+                    <span style={{ letterSpacing: "-0.05em" }}>t</span>
+                    <span style={{ letterSpacing: "-0.11em" }}>i</span>
+                    <span style={{ letterSpacing: "-0.12em" }}>v</span>
+                    <span style={{ letterSpacing: "-0.09em" }}>i</span>
+                    <span style={{ letterSpacing: "-0.06em" }}>ty</span>
+                  </span>
                 </span>
-                <span className="reveal">
-                  <span style={{ letterSpacing: "-0.14em" }}>A</span>
-                  <span style={{ letterSpacing: "-0.04em" }}>e</span>
-                  <span style={{ letterSpacing: "-0.06em" }}>s</span>
-                  <span style={{ letterSpacing: "-0.16em" }}>t</span>
-                  <span style={{ letterSpacing: "-0.06em" }}>h</span>
-                  <span style={{ letterSpacing: "-0.11em" }}>e</span>
-                  <span style={{ letterSpacing: "-0.06em" }}>t</span>
-                  <span style={{ letterSpacing: "-0.09em" }}>i</span>
-                  <span style={{ letterSpacing: "-0.05em" }}>c</span>
-                  <span style={{ letterSpacing: "-0.06em" }}>s</span>
+                <span className="mask" data-reveal="">
+                  <span className="rise-line">
+                    <span style={{ letterSpacing: "-0.14em" }}>A</span>
+                    <span style={{ letterSpacing: "-0.04em" }}>e</span>
+                    <span style={{ letterSpacing: "-0.06em" }}>s</span>
+                    <span style={{ letterSpacing: "-0.16em" }}>t</span>
+                    <span style={{ letterSpacing: "-0.06em" }}>h</span>
+                    <span style={{ letterSpacing: "-0.11em" }}>e</span>
+                    <span style={{ letterSpacing: "-0.06em" }}>t</span>
+                    <span style={{ letterSpacing: "-0.09em" }}>i</span>
+                    <span style={{ letterSpacing: "-0.05em" }}>c</span>
+                    <span style={{ letterSpacing: "-0.06em" }}>s</span>
+                  </span>
                 </span>
-                <span className="reveal">
-                  <span style={{ letterSpacing: "-0.06em" }}>Qu</span>
-                  <span style={{ letterSpacing: "-0.1em" }}>a</span>
-                  <span style={{ letterSpacing: "-0.06em" }}>l</span>
-                  <span style={{ letterSpacing: "-0.09em" }}>i</span>
-                  <span style={{ letterSpacing: "-0.06em" }}>ty</span>
+                <span className="mask" data-reveal="">
+                  <span className="rise-line">
+                    <span style={{ letterSpacing: "-0.06em" }}>Qu</span>
+                    <span style={{ letterSpacing: "-0.1em" }}>a</span>
+                    <span style={{ letterSpacing: "-0.06em" }}>l</span>
+                    <span style={{ letterSpacing: "-0.09em" }}>i</span>
+                    <span style={{ letterSpacing: "-0.06em" }}>ty</span>
+                  </span>
                 </span>
               </h2>
             </div>
@@ -150,11 +159,15 @@ export function HomePage() {
           <div className="bio">
             <Icon name="ring" className="icon spin" />
             <div className="bio-text">
-              <p>{profile.bio}</p>
-              <p>{profile.goal}</p>
+              <p>
+                <Words id="bio" text={profile.bio} />
+              </p>
+              <p>
+                <Words id="goal" text={profile.goal} />
+              </p>
               <ul className="jobs">
-                {experience.map((job) => (
-                  <li key={`${job.company}-${job.period}`}>
+                {experience.map((job, index) => (
+                  <li data-reveal="" key={`${job.company}-${job.period}`} style={{ ["--d" as string]: `${index * 0.08}s` }}>
                     <strong>
                       {job.role} · {job.company}
                     </strong>
@@ -173,8 +186,8 @@ export function HomePage() {
           <div className="reviews">
             <div className="reviews-heading">
               <p>( FROM THE WORK )</p>
-              <h2 className="serif reveal">
-                <span className="it" style={{ letterSpacing: "-0.04em" }}>
+              <h2 className="serif mask" data-reveal="">
+                <span className="rise-line it" style={{ letterSpacing: "-0.04em" }}>
                   what the work holds…
                 </span>
               </h2>
@@ -184,11 +197,13 @@ export function HomePage() {
                 {notes
                   .filter((_, index) => index % 2 === 0)
                   .map((note, index) => (
-                    <article className="card" key={note.name} style={{ order: index * 2 }}>
+                    <article className="card" data-reveal="" key={note.name} style={{ order: index * 2, ["--d" as string]: `${index * 0.1}s` }}>
                       <div className="card-text">
-                        <p>{note.text}</p>
+                        <p>
+                          <Words id={`note-${note.href.replace("/work/", "")}`} text={note.text} />
+                        </p>
                       </div>
-                      <Link className="review small" href={note.href}>
+                      <Link className="review small" href={`/v1${note.href}`}>
                         View case study
                         <Icon name="external" />
                       </Link>
@@ -205,11 +220,13 @@ export function HomePage() {
                 {notes
                   .filter((_, index) => index % 2 === 1)
                   .map((note, index) => (
-                    <article className="card" key={note.name} style={{ order: index * 2 + 1 }}>
+                    <article className="card" data-reveal="" key={note.name} style={{ order: index * 2 + 1, ["--d" as string]: `${index * 0.1 + 0.05}s` }}>
                       <div className="card-text">
-                        <p>{note.text}</p>
+                        <p>
+                          <Words id={`note-${note.href.replace("/work/", "")}`} text={note.text} />
+                        </p>
                       </div>
-                      <Link className="review small" href={note.href}>
+                      <Link className="review small" href={`/v1${note.href}`}>
                         View case study
                         <Icon name="external" />
                       </Link>
@@ -230,7 +247,7 @@ export function HomePage() {
       <footer className="contact" id="footer-contact">
         <div className="glow" />
         <p className="contact-label">(CONTACT DETAILS)</p>
-        <div className="contact-heading reveal">
+        <div className="contact-heading" data-reveal="">
           <div className="corners">
             <Icon name="star4" className="icon spin" />
             <Icon name="spark" className="icon spin" />
@@ -238,14 +255,18 @@ export function HomePage() {
             <Icon name="dots" className="icon spin" />
           </div>
           <h2 className="serif">
-            <span className="it">let’s create</span>
-            <br />
-            <span className="it">something</span>
-            <br />
-            <span className="it">together</span>
+            <span className="mask">
+              <span className="rise-line it">let’s create</span>
+            </span>
+            <span className="mask">
+              <span className="rise-line it">something</span>
+            </span>
+            <span className="mask">
+              <span className="rise-line it">together</span>
+            </span>
           </h2>
         </div>
-        <div className="contact-grid">
+        <div className="contact-grid" data-reveal="">
           <div className="social">
             <h3 className="serif">Social</h3>
             <div className="social-links">
